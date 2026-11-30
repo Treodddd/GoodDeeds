@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}GoodDeeds — добрі справи починаються поруч{% endblock %}
+{% block meta_description %}Знаходь волонтерські ініціативи поруч, долучайся до добрих справ або створи власну ініціативу на GoodDeeds.{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/home.css') }}">{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Добро ближче, ніж здається</span>
+            <h1>Добрі справи<br>починаються <span>поруч</span></h1>
+            <p class="hero-description">Знаходь волонтерські ініціативи, допомагай людям та тваринам, змінюй світ на краще разом із GoodDeeds.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="{{ url_for('initiatives.list_initiatives_view') }}">Знайти ініціативу <span>→</span></a>
+                <a class="button button-outline" href="{{ url_for('initiatives.create') }}">Створити ініціативу</a>
+            </div>
+            <div class="hero-social-proof">
+                <div class="avatar-stack" aria-hidden="true"><span>М</span><span>О</span><span>А</span><span>І</span></div>
+                <div><strong>{{ stats.volunteers }}+</strong><small>людей уже долучилися до добрих справ</small></div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-image-frame">
+                <img src="{{ url_for('static', filename='images/home/hero-volunteers.jpg') }}" alt="Волонтери допомагають прибирати парк" onerror="this.hidden=true;this.parentElement.classList.add('image-placeholder')">
+                <div class="hero-image-placeholder"><span class="placeholder-icon">♥</span><strong>Твоя допомога має значення</strong><span>Кожна добра справа важлива</span></div>
+            </div>
+            <div class="hero-note hero-note-top"><span class="note-icon">✓</span><span><strong>Добро об’єднує</strong><small>Крок за кроком</small></span></div>
+            <div class="hero-note hero-note-bottom"><span class="note-icon note-icon-purple">♥</span><span><strong>Одна спільнота</strong><small>Ти не сам у добрих справах</small></span></div>
+        </div>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container">
+        <div class="section-heading centered">
+            <span class="section-kicker">Обери свій напрям</span>
+            <h2>Допомагай там, де відгукується серце</h2>
+            <p>Кожна добра справа важлива. Знайди напрям, який найближчий саме тобі.</p>
+        </div>
+        {% set category_emojis = {
+            'Допомога людям': '🤝',
+            'Екологія': '🌿',
+            'Освіта': '📚',
+            'Підтримка військових': '🛡️',
+            'Тварини': '🐾'
+        } %}
+        <div class="category-grid">
+            {% for category in categories %}
+            <a class="category-card" href="{{ url_for('initiatives.list_initiatives_view', category=category.id) }}">
+                <span class="category-icon">{{ category_emojis.get(category.name, '♥') }}</span>
+                <span class="category-text"><strong>{{ category.name }}</strong><small>{{ category.description or 'Долучайся до добрих справ' }}</small></span>
+                <span class="category-arrow">→</span>
+            </a>
+            {% else %}
+            <p class="empty-inline">Категорії скоро з’являться. А поки переглянь усі ініціативи.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="initiatives-section section-space">
+    <div class="container">
+        <div class="section-heading section-heading-row">
+            <div><span class="section-kicker">Актуальні можливості</span><h2>Ініціативи, що чекають на тебе</h2><p>Долучайся до справ, які роблять наш світ кращим.</p></div>
+            <a class="text-link" href="{{ url_for('initiatives.list_initiatives_view') }}">Усі ініціативи <span>→</span></a>
+        </div>
+        <div class="initiative-grid">
+            {% for initiative in latest_initiatives %}
+            <article class="initiative-card">
+                <a class="initiative-image" href="{{ url_for('initiatives.detail', initiative_id=initiative.id) }}">
+                    {% if initiative.image %}<img src="{{ url_for('media', filename=initiative.image) }}" alt="{{ initiative.title }}">{% else %}<span class="initiative-image-placeholder">♥</span>{% endif %}
+                    <span class="initiative-category">{{ initiative.category.name }}</span>
+                </a>
+                <div class="initiative-card-body">
+                    <h3><a href="{{ url_for('initiatives.detail', initiative_id=initiative.id) }}">{{ initiative.title }}</a></h3>
+                    <p>{{ initiative.short_description }}</p>
+                    <div class="initiative-meta"><span>⌖ {{ initiative.city }}</span><span>◷ {{ initiative.event_date.strftime('%d.%m.%Y') }}</span></div>
+                    <div class="progress-label"><span>Потрібно волонтерів</span><strong>{{ initiative.participants_count }}/{{ initiative.volunteers_needed }}</strong></div>
+                    <div class="progress-track"><span style="width: {{ initiative.progress }}%"></span></div>
+                    <a class="button button-card" href="{{ url_for('initiatives.detail', initiative_id=initiative.id) }}">Детальніше</a>
+                </div>
+            </article>
+            {% else %}
+            <div class="empty-state"><span>♥</span><h3>Поки немає активних ініціатив</h3><p>Стань першим, хто створить добру справу на GoodDeeds.</p><a class="button button-primary" href="{{ url_for('initiatives.create') }}">Створити ініціативу</a></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container">
+        <div class="section-heading centered"><span class="section-kicker">Просто почати</span><h2>Як це працює?</h2><p>Від бажання допомогти до реальних позитивних змін — лише кілька кроків.</p></div>
+        <div class="steps-grid">
+            <article class="step-card"><span class="step-number">01</span><span class="step-icon">⌕</span><h3>Знайди ініціативу</h3><p>Переглядай можливості поруч та обирай те, що тобі до душі.</p></article>
+            <article class="step-card"><span class="step-number">02</span><span class="step-icon">♡</span><h3>Обери добру справу</h3><p>Дізнайся деталі та виріши, як саме можеш допомогти.</p></article>
+            <article class="step-card"><span class="step-number">03</span><span class="step-icon">♧</span><h3>Долучайся до волонтерства</h3><p>Зареєструйся на ініціативу та стань частиною спільноти.</p></article>
+            <article class="step-card"><span class="step-number">04</span><span class="step-icon">✦</span><h3>Допомагай змінювати світ</h3><p>Твій час і небайдужість перетворюються на реальні зміни.</p></article>
+        </div>
+    </div>
+</section>
+
+<section class="impact-section">
+    <div class="container impact-inner">
+        <div class="impact-copy"><span class="section-kicker section-kicker-light">Добро, яке можна порахувати</span><h2>Маленькі кроки.<br>Великі зміни.</h2><p>Кожна людина може зробити щось важливе. Разом ми створюємо спільноту, у якій допомога стає простою та доступною.</p></div>
+        <div class="impact-stats">
+            <div><strong>{{ stats.initiatives }}</strong><span>активних ініціатив</span></div>
+            <div><strong>{{ stats.volunteers }}</strong><span>волонтерів</span></div>
+            <div><strong>{{ stats.cities }}</strong><span>міст долучилися</span></div>
+            <div><strong>{{ stats.participations }}</strong><span>участей у добрих справах</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="home-cta-section"><div class="container"><div class="home-cta">
+    <div><span class="section-kicker section-kicker-light">Твоя черга діяти</span><h2>Одна добра справа.<br>Безліч змінених життів.</h2><p>Приєднуйся до спільноти GoodDeeds і зроби перший крок уже сьогодні.</p><a class="button button-white" href="{{ url_for('initiatives.list_initiatives_view') }}">Долучитися до спільноти <span>→</span></a></div>
+    <div class="cta-heart" aria-hidden="true">♡</div>
+</div></div></section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/pages/home.js') }}" defer></script>{% endblock %}

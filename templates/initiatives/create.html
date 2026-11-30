@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% set is_edit = initiative is defined and initiative %}
+{% block title %}{% if is_edit %}Редагувати ініціативу{% else %}Створити ініціативу{% endif %} — GoodDeeds{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/initiative_create.css') }}">{% endblock %}
+
+{% block content %}
+<section class="create-page">
+    <div class="container">
+        <div class="create-heading">
+            <span class="section-kicker">{% if is_edit %}Оновлення події{% else %}Започаткуй добру справу{% endif %}</span>
+            <h1>{% if is_edit %}Редагувати ініціативу{% else %}Створити ініціативу{% endif %}</h1>
+            <p>Розкажи про свою добру справу та збери однодумців.</p>
+        </div>
+
+        <div class="create-layout">
+            <form class="create-form-card" method="post" enctype="multipart/form-data" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="form-banner">
+                    <span class="banner-icon">✦</span>
+                    <div>
+                        <strong>Зроби крок, який надихне інших</strong>
+                        <small>Чіткий опис, дата та локація допоможуть волонтерам швидше долучитися.</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    {{ form.title.label }}
+                    {{ form.title(placeholder="Наприклад: Допомога притулку для тварин") }}
+                    {% for error in form.title.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        {{ form.category_id.label }}
+                        {{ form.category_id() }}
+                        {% for error in form.category_id.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.city.label }}
+                        {{ form.city(placeholder="Львів") }}
+                        {% for error in form.city.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    {{ form.short_description.label }}
+                    {{ form.short_description(placeholder="Коротко про головну мету ініціативи (до 240 символів)") }}
+                    {% for error in form.short_description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.description.label }}
+                    {{ form.description(rows="5", placeholder="Опишіть, чим саме займатимуться волонтери, що потрібно взяти із собою та як проходитиме зустріч...") }}
+                    {% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        {{ form.location.label }}
+                        {{ form.location(placeholder="Вулиця, парк або точна адреса") }}
+                        {% for error in form.location.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.event_date.label }}
+                        {{ form.event_date(type="datetime-local") }}
+                        {% for error in form.event_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-group">
+                        {{ form.volunteers_needed.label }}
+                        {{ form.volunteers_needed(min="1", placeholder="10") }}
+                        {% for error in form.volunteers_needed.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image">Зображення ініціативи</label>
+                        <label class="upload-dropzone" id="uploadDropzone">
+                            {{ form.image(id="image", accept="image/png,image/jpeg,image/webp") }}
+                            <span class="upload-icon">↑</span>
+                            <span class="upload-title" id="uploadFileName">Натисніть, щоб обрати фото</span>
+                            <small>JPG, PNG або WEBP до 5 МБ</small>
+                        </label>
+                        {% for error in form.image.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="image-preview-wrap" id="imagePreviewWrap" {% if not (is_edit and initiative.image) %}hidden{% endif %}>
+                    <img id="imagePreview" src="{% if is_edit and initiative.image %}{{ url_for('media', filename=initiative.image) }}{% endif %}" alt="Попередній перегляд">
+                </div>
+
+                <div class="form-actions">
+                    <a class="button button-outline" href="{{ url_for('initiatives.list_initiatives_view') }}">Скасувати</a>
+                    <button class="button button-primary" type="submit">
+                        {% if is_edit %}Зберегти зміни{% else %}Опублікувати ініціативу →{% endif %}
+                    </button>
+                </div>
+            </form>
+
+            <aside class="create-sidebar">
+                <div class="tip-card-purple">
+                    <span class="tip-heart">♡</span>
+                    <h3>Твоя ідея має значення</h3>
+                    <p>Навіть невелика локальна ініціатива здатна об'єднати десятки людей навколо важливої справи.</p>
+                </div>
+
+                <div class="tip-card-white">
+                    <h4>Підказки для успішної ініціативи</h4>
+                    <ul>
+                        <li>Вкажіть зрозумілу назву та конкретну мету</li>
+                        <li>Додайте точну адресу зустрічі та час початку</li>
+                        <li>Завантажте реальне фото — це підвищує довіру</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/pages/initiative_create.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Ініціативи поруч — GoodDeeds{% endblock %}
+{% block meta_description %}Каталог волонтерських ініціатив GoodDeeds. Шукай добрі справи за категорією, містом або датою проведення.{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/initiatives_list.css') }}">{% endblock %}
+
+{% block content %}
+{% set active_category = request.args.get('category', '') %}
+<section class="catalog-hero">
+    <div class="container catalog-hero-inner">
+        <span class="section-kicker">Твоя наступна добра справа</span>
+        <h1>Ініціативи поруч</h1>
+        <p>Знайди можливість допомогти, яка підходить саме тобі.</p>
+
+        <form class="filter-bar" method="get" action="{{ url_for('initiatives.list_initiatives_view') }}" id="catalogFilterForm">
+            <div class="filter-search">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Пошук за назвою чи описом..." aria-label="Пошук ініціатив">
+            </div>
+            <div class="filter-select">
+                <select name="category" aria-label="Категорія">
+                    <option value="">Усі категорії</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if active_category == (cat.id | string) %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-city">
+                <input type="text" name="city" value="{{ request.args.get('city', '') }}" placeholder="Місто (напр. Львів)" aria-label="Місто">
+            </div>
+            <div class="filter-select">
+                <select name="sort" aria-label="Сортування">
+                    <option value="newest" {% if request.args.get('sort', 'newest') == 'newest' %}selected{% endif %}>Найновіші</option>
+                    <option value="soonest" {% if request.args.get('sort') == 'soonest' %}selected{% endif %}>Найближчі за датою</option>
+                    <option value="oldest" {% if request.args.get('sort') == 'oldest' %}selected{% endif %}>Спочатку ранні</option>
+                </select>
+            </div>
+            <button class="button button-primary filter-submit" type="submit">Знайти</button>
+        </form>
+
+        <div class="category-pills">
+            <a class="pill {% if not active_category %}active{% endif %}" href="{{ url_for('initiatives.list_initiatives_view', q=request.args.get('q') or None, city=request.args.get('city') or None, sort=request.args.get('sort') or None) }}">Усі напрями</a>
+            {% for cat in categories %}
+            <a class="pill {% if active_category == (cat.id | string) %}active{% endif %}" href="{{ url_for('initiatives.list_initiatives_view', category=cat.id, q=request.args.get('q') or None, city=request.args.get('city') or None, sort=request.args.get('sort') or None) }}">{{ cat.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="catalog-content">
+    <div class="container">
+        <div class="catalog-toolbar">
+            <p class="results-count">Знайдено <strong>{{ pagination.total }}</strong> ініціатив</p>
+            {% if request.args.get('q') or active_category or request.args.get('city') %}
+            <a class="reset-filters" href="{{ url_for('initiatives.list_initiatives_view') }}">Скинути фільтри ✕</a>
+            {% endif %}
+        </div>
+
+        <div class="initiative-grid">
+            {% for initiative in pagination.items %}
+            <article class="initiative-card">
+                <a class="initiative-image" href="{{ url_for('initiatives.detail', initiative_id=initiative.id) }}">
+                    {% if initiative.image %}
+                    <img src="{{ url_for('media', filename=initiative.image) }}" alt="{{ initiative.title }}">
+                    {% else %}
+                    <span class="initiative-image-placeholder">♥</span>
+                    {% endif %}
+                    <span class="initiative-category">{{ initiative.category.name }}</span>
+                    {% if initiative.is_full %}
+                    <span class="initiative-badge-full">Набір закрито</span>
+                    {% endif %}
+                </a>
+                <div class="initiative-card-body">
+                    <h3><a href="{{ url_for('initiatives.detail', initiative_id=initiative.id) }}">{{ initiative.title }}</a></h3>
+                    <p>{{ initiative.short_description }}</p>
+                    <div class="initiative-meta">
+                        <span>⌖ {{ initiative.city }}</span>
+                        <span>◷ {{ initiative.event_date.strftime('%d.%m.%Y · %H:%M') }}</span>
+                    </div>
+                    <div class="progress-label">
+                        <span>Волонтерів долучилося</span>
+                        <strong>{{ initiative.participants_count }}/{{ initiative.volunteers_needed }}</strong>
+                    </div>
+                    <div class="progress-track"><span style="width: {{ initiative.progress }}%"></span></div>
+                    <a class="button button-card" href="{{ url_for('initiatives.detail', initiative_id=initiative.id) }}">Детальніше</a>
+                </div>
+            </article>
+            {% else %}
+            <div class="empty-state">
+                <span class="empty-icon">⌕</span>
+                <h3>За вашим запитом ініціатив не знайдено</h3>
+                <p>Спробуйте змінити параметри пошуку або створіть власну добру справу.</p>
+                <div class="empty-actions">
+                    <a class="button button-outline" href="{{ url_for('initiatives.list_initiatives_view') }}">Показати всі</a>
+                    <a class="button button-primary" href="{{ url_for('initiatives.create') }}">Створити ініціативу</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if pagination.pages > 1 %}
+        <nav class="pagination" aria-label="Навігація сторінками">
+            {% if pagination.has_prev %}
+            <a class="page-link" href="{{ url_for('initiatives.list_initiatives_view', page=pagination.prev_num, q=request.args.get('q') or None, category=active_category or None, city=request.args.get('city') or None, sort=request.args.get('sort') or None) }}">← Назад</a>
+            {% endif %}
+
+            {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if p %}
+                    <a class="page-link {% if p == pagination.page %}active{% endif %}" href="{{ url_for('initiatives.list_initiatives_view', page=p, q=request.args.get('q') or None, category=active_category or None, city=request.args.get('city') or None, sort=request.args.get('sort') or None) }}">{{ p }}</a>
+                {% else %}
+                    <span class="page-dots">…</span>
+                {% endif %}
+            {% endfor %}
+
+            {% if pagination.has_next %}
+            <a class="page-link" href="{{ url_for('initiatives.list_initiatives_view', page=pagination.next_num, q=request.args.get('q') or None, category=active_category or None, city=request.args.get('city') or None, sort=request.args.get('sort') or None) }}">Далі →</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/pages/initiatives_list.js') }}" defer></script>{% endblock %}

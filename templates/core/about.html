@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Про GoodDeeds — місія, цінності та команда{% endblock %}
+{% block meta_description %}Дізнайтеся більше про платформу волонтерських ініціатив GoodDeeds, наші цінності та команду розробників.{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/about.css') }}">{% endblock %}
+
+{% block content %}
+<section class="about-hero">
+    <div class="container about-hero-inner">
+        <span class="section-kicker section-kicker-light">Люди для людей</span>
+        <h1>Про GoodDeeds</h1>
+        <p>Ми віримо, що навіть маленька добра справа може змінити чиєсь життя. Наше завдання — об'єднати людей, які хочуть допомагати, та тих, хто потребує підтримки.</p>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container mission-grid">
+        <div class="mission-copy">
+            <span class="section-kicker">Наша місія</span>
+            <h2>Робити волонтерство простим і близьким</h2>
+            <p>Ми створили зручний простір, де кожен може знайти перевірену ініціативу поруч, організувати власну добру справу та побачити реальний результат спільних зусиль.</p>
+            <p>Без складних бюрократичних бар'єрів — лише відкрита спільнота небайдужих людей, готова діяти там, де це потрібно найбільше.</p>
+            <div class="mission-actions">
+                <a class="button button-primary" href="{{ url_for('initiatives.list_initiatives_view') }}">Переглянути ініціативи</a>
+                <a class="button button-outline" href="{{ url_for('initiatives.create') }}">Створити ініціативу</a>
+            </div>
+        </div>
+        <div class="mission-card">
+            <div class="mission-heart" aria-hidden="true">♡</div>
+            <h3>Добро не вимірюється масштабом</h3>
+            <p>Година часу, поширена інформація чи участь у суботнику — усе це формує культуру взаємопідтримки у наших містах.</p>
+        </div>
+    </div>
+</section>
+
+<section class="values-section section-space">
+    <div class="container">
+        <div class="section-heading centered">
+            <span class="section-kicker">Чим ми керуємося</span>
+            <h2>Спільнота — наша найбільша сила</h2>
+            <p>Три принципи, на яких побудована кожна взаємодія на платформі GoodDeeds.</p>
+        </div>
+        <div class="values-grid">
+            <article class="value-card">
+                <span class="value-icon">♡</span>
+                <h3>Довіра</h3>
+                <p>Прозорі умови участі, зрозумілі описи потреб та відкриті профілі організаторів і волонтерів.</p>
+            </article>
+            <article class="value-card">
+                <span class="value-icon">✦</span>
+                <h3>Єдність</h3>
+                <p>Коли люди об'єднуються навколо спільної мети, навіть найскладніші завдання стають досяжними.</p>
+            </article>
+            <article class="value-card">
+                <span class="value-icon">⚑</span>
+                <h3>Вплив</h3>
+                <p>Кожна ініціатива спрямована на конкретну, відчутну користь для громади, природи чи тих, хто в біді.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container">
+        <div class="section-heading centered">
+            <span class="section-kicker">Навчальний проєкт</span>
+            <h2>Команда №3 — Інженерія програмного забезпечення</h2>
+            <p>Сучасний, зручний та людяний вебзастосунок для волонтерських ініціатив, який надихає допомагати.</p>
+        </div>
+        <div class="team-grid">
+            <article class="team-card">
+                <span class="team-badge">PM</span>
+                <h3>Керівник проєкту</h3>
+                <p>Координація процесів та бачення продукту</p>
+            </article>
+            <article class="team-card">
+                <span class="team-badge">BA</span>
+                <h3>Бізнес-аналітик</h3>
+                <p>Дослідження потреб волонтерів та вимог</p>
+            </article>
+            <article class="team-card">
+                <span class="team-badge">UX</span>
+                <h3>UI/UX дизайнер</h3>
+                <p>Проєктування інтерфейсів та візуального стилю</p>
+            </article>
+            <article class="team-card">
+                <span class="team-badge">FE</span>
+                <h3>Фронтенд-розробник</h3>
+                <p>Адаптивна верстка та інтерактивність</p>
+            </article>
+            <article class="team-card">
+                <span class="team-badge">BE</span>
+                <h3>Бекенд-розробник</h3>
+                <p>Архітектура Flask, API та бізнес-логіка</p>
+            </article>
+            <article class="team-card">
+                <span class="team-badge">QA</span>
+                <h3>Тестувальник</h3>
+                <p>Перевірка якості, стабільності та сценаріїв</p>
+            </article>
+            <article class="team-card">
+                <span class="team-badge">DOC</span>
+                <h3>Фахівець з документації</h3>
+                <p>Технічна документація та гайди користувача</p>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/pages/about.js') }}" defer></script>{% endblock %}

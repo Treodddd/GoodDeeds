@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Увійти до GoodDeeds{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/auth.css') }}">{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card">
+            <div class="auth-aside">
+                <a class="auth-brand" href="{{ url_for('core.home') }}">
+                    <span class="brand-mark">♥</span>
+                    <span>Good<span>Deeds</span></span>
+                </a>
+                <div class="auth-aside-copy">
+                    <span class="quote-mark">“</span>
+                    <h2>Разом ми можемо більше.</h2>
+                    <p>Твоя наступна добра справа може змінити чиєсь життя вже сьогодні.</p>
+                </div>
+                <div class="auth-proof">
+                    <div class="avatar-stack" aria-hidden="true"><span>О</span><span>М</span><span>А</span></div>
+                    <span><strong>2 400+ волонтерів</strong><small>уже поруч з нами</small></span>
+                </div>
+            </div>
+
+            <div class="auth-form-side">
+                <span class="section-kicker">Раді бачити знову</span>
+                <h1>Увійди до GoodDeeds</h1>
+                <p class="auth-subtitle">Продовжуй свою волонтерську історію.</p>
+
+                <form method="post" action="{{ url_for('accounts.login') }}" novalidate>
+                    {{ form.hidden_tag() }}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                    <div class="form-group">
+                        {{ form.email.label }}
+                        {{ form.email(placeholder="olena@example.com", autocomplete="email") }}
+                        {% for error in form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ form.password.label }}
+                        <div class="password-field">
+                            {{ form.password(placeholder="Щонайменше 8 символів", autocomplete="current-password") }}
+                            <button class="toggle-password" type="button" aria-label="Показати пароль">👁</button>
+                        </div>
+                        {% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+
+                    <div class="auth-options">
+                        <label class="checkbox-label">
+                            {{ form.remember() }}
+                            <span>Запам'ятати мене</span>
+                        </label>
+                    </div>
+
+                    <button class="button button-primary auth-submit" type="submit">Увійти →</button>
+                </form>
+
+                <p class="auth-switch">Ще немає профілю? <a href="{{ url_for('accounts.register', next=next or None) }}">Зареєструватися</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/pages/auth.js') }}" defer></script>{% endblock %}

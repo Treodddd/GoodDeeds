@@ -1,0 +1,36 @@
+.create-page{padding:52px 0 84px;background:#fcfbfe}
+.create-heading{text-align:center;max-width:600px;margin:0 auto 36px}
+.section-kicker{display:inline-block;color:var(--purple);font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.create-heading h1{font-size:clamp(30px,4vw,44px);line-height:1.15;letter-spacing:-1.4px;margin:10px 0}
+.create-heading p{color:var(--muted);font-size:14px;margin:0}
+.create-layout{display:grid;grid-template-columns:1.45fr .75fr;gap:28px;align-items:start}
+.create-form-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:34px;box-shadow:var(--shadow)}
+.form-banner{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:#f7f2ff;border:1px solid #e6d8fb;margin-bottom:26px}
+.banner-icon{width:38px;height:38px;border-radius:11px;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.form-banner strong{display:block;font-size:13px}
+.form-banner small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:var(--ink)}
+.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid #e2dbe9;border-radius:11px;padding:11px 14px;font-size:13px;color:var(--ink);background:#fcfbfe;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--purple);background:#fff;box-shadow:0 0 0 3px rgba(100,37,199,.1)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field-error{display:block;color:#be123c;font-size:11px;font-weight:600;margin-top:5px}
+.upload-dropzone{border:1.5px dashed #cbb5ef;border-radius:12px;padding:14px;text-align:center;background:#faf7ff;cursor:pointer;transition:border-color .2s,background .2s;display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:92px}
+.upload-dropzone:hover{border-color:var(--purple);background:#f4ecff}
+.upload-dropzone input[type="file"]{display:none}
+.upload-icon{width:28px;height:28px;border-radius:8px;background:#ebe0ff;color:var(--purple);display:grid;place-items:center;font-weight:800;margin-bottom:6px}
+.upload-title{font-size:12px;font-weight:700;color:var(--purple)}
+.upload-dropzone small{font-size:10px;color:var(--muted);margin-top:2px}
+.image-preview-wrap{margin-bottom:22px;border-radius:14px;overflow:hidden;border:1px solid var(--line);max-height:240px}
+.image-preview-wrap img{width:100%;height:240px;object-fit:cover}
+.form-actions{display:flex;justify-content:flex-end;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+.create-sidebar{display:flex;flex-direction:column;gap:18px;position:sticky;top:102px}
+.tip-card-purple{background:linear-gradient(135deg,#4f169b,#7528cf);color:#fff;border-radius:20px;padding:28px 24px}
+.tip-heart{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:20px;margin-bottom:14px}
+.tip-card-purple h3{font-size:18px;margin:0 0 8px}
+.tip-card-purple p{font-size:12px;line-height:1.75;color:#e7d9f9;margin:0}
+.tip-card-white{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
+.tip-card-white h4{font-size:14px;margin:0 0 12px}
+.tip-card-white ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:9px;font-size:12px;color:var(--muted);line-height:1.55}
+@media(max-width:920px){.create-layout{grid-template-columns:1fr}.create-sidebar{position:static}}
+@media(max-width:600px){.create-form-card{padding:22px 18px}.form-row-2{grid-template-columns:1fr}.form-actions{flex-direction:column-reverse}.form-actions .button{width:100%}}

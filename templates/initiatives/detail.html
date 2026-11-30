@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ initiative.title }} — GoodDeeds{% endblock %}
+{% block meta_description %}{{ initiative.short_description }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/initiative_detail.css') }}">{% endblock %}
+
+{% block content %}
+{% set ns = namespace(is_joined=false) %}
+{% if current_user.is_authenticated %}
+    {% for p in initiative.participations %}
+        {% if p.user_id == current_user.id and p.status == 'active' %}
+            {% set ns.is_joined = true %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<section class="detail-page">
+    <div class="container">
+        <a class="back-link" href="{{ url_for('initiatives.list_initiatives_view') }}">← Повернутися до ініціатив</a>
+
+        <div class="detail-grid">
+            <div class="detail-main">
+                <div class="detail-cover">
+                    {% if initiative.image %}
+                    <img src="{{ url_for('media', filename=initiative.image) }}" alt="{{ initiative.title }}">
+                    {% else %}
+                    <div class="detail-cover-placeholder">
+                        <span>♥</span>
+                        <p>{{ initiative.category.name }}</p>
+                    </div>
+                    {% endif %}
+                    <span class="detail-badge">{{ initiative.category.name }}</span>
+                </div>
+
+                <div class="detail-header-card">
+                    <span class="section-kicker">Волонтерська ініціатива</span>
+                    <h1>{{ initiative.title }}</h1>
+                    <p class="detail-lead">{{ initiative.short_description }}</p>
+
+                    <div class="detail-section">
+                        <h2>Про ініціативу</h2>
+                        <div class="detail-description">{{ initiative.description }}</div>
+                    </div>
+
+                    <div class="organizer-box">
+                        <div class="organizer-avatar" style="background: {{ initiative.creator.avatar_color or '#6425c7' }};">
+                            {{ initiative.creator.initials }}
+                        </div>
+                        <div class="organizer-info">
+                            <span class="organizer-role">Організатор ініціативи</span>
+                            <strong>{{ initiative.creator.full_name }}</strong>
+                            <small>{{ initiative.creator.city }}{% if initiative.creator.bio %} · {{ initiative.creator.bio }}{% endif %}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="detail-sidebar">
+                <div class="action-card">
+                    <h3>Долучитися до події</h3>
+
+                    <ul class="detail-specs">
+                        <li>
+                            <span class="spec-icon">⌖</span>
+                            <div>
+                                <small>Локація</small>
+                                <strong>{{ initiative.city }}, {{ initiative.location }}</strong>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="spec-icon">◷</span>
+                            <div>
+                                <small>Дата та час</small>
+                                <strong>{{ initiative.event_date.strftime('%d.%m.%Y о %H:%M') }}</strong>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="spec-icon">♥</span>
+                            <div>
+                                <small>Потрібно волонтерів</small>
+                                <strong>{{ initiative.participants_count }} з {{ initiative.volunteers_needed }} вже долучилися</strong>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="progress-block">
+                        <div class="progress-top">
+                            <span>Заповненість команди</span>
+                            <strong>{{ initiative.progress }}%</strong>
+                        </div>
+                        <div class="progress-track"><span style="width: {{ initiative.progress }}%"></span></div>
+                    </div>
+
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.id == initiative.creator_id or current_user.is_superuser %}
+                            <div class="owner-controls">
+                                <a class="button button-primary full-width" href="{{ url_for('initiatives.edit', initiative_id=initiative.id) }}">Редагувати ініціативу</a>
+                                <form action="{{ url_for('initiatives.delete', initiative_id=initiative.id) }}" method="post" onsubmit="return confirm('Ви дійсно хочете видалити цю ініціативу?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="button button-danger full-width" type="submit">Видалити ініціативу</button>
+                                </form>
+                            </div>
+                        {% elif ns.is_joined %}
+                            <div class="joined-status">✓ Ви вже берете участь у цій ініціативі</div>
+                            <form action="{{ url_for('initiatives.leave', initiative_id=initiative.id) }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="button button-outline full-width" type="submit">Скасувати участь</button>
+                            </form>
+                        {% elif initiative.is_full %}
+                            <button class="button button-disabled full-width" type="button" disabled>Усі місця вже зайняті</button>
+                        {% else %}
+                            <form id="joinInitiativeForm" action="{{ url_for('initiatives.join', initiative_id=initiative.id) }}" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="button button-primary full-width" type="submit">♡ Долучитися до ініціативи</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <a class="button button-primary full-width" href="{{ url_for('accounts.login', next=request.path) }}">Увійти, щоб долучитися</a>
+                        <p class="auth-hint">Ще немає акаунта? <a href="{{ url_for('accounts.register', next=request.path) }}">Зареєструватися</a></p>
+                    {% endif %}
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+<!-- Модальне вікно підтвердження участі (як на скріншоті 2) -->
+<div class="modal-backdrop" id="joinSuccessModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="modal-close" type="button" data-close-modal aria-label="Закрити">✕</button>
+        <div class="modal-icon">✓</div>
+        <h3 id="modalTitle">Чудові новини!</h3>
+        <p>Ви успішно долучилися до ініціативи <strong>«{{ initiative.title }}»</strong>. Організатор очікує на вас {{ initiative.event_date.strftime('%d.%m.%Y о %H:%M') }}.</p>
+        <div class="modal-actions">
+            <a class="button button-primary" href="{{ url_for('accounts.profile') }}">Перейти до кабінету</a>
+            <button class="button button-outline" type="button" data-close-modal>Чудово</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/pages/initiative_detail.js') }}" defer></script>{% endblock %}
